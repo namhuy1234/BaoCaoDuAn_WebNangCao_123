@@ -56,7 +56,13 @@ public class UpdateCategoryValidator : AbstractValidator<UpdateCategoryCommand>
             .Must(name => SlugHelper.Generate(name).Length > 0).WithMessage("Tên danh mục phải có chữ hoặc số.")
             .OverridePropertyName(nameof(UpdateCategoryCommand.Name));
         RuleFor(x => x.Description).MaximumLength(2000).WithMessage("Mô tả tối đa 2000 ký tự.");
-        RuleFor(x => x.ImageUrl).MaximumLength(500).WithMessage("imageUrl tối đa 500 ký tự.");
+        RuleFor(x => x.ImageUrl)
+            .MaximumLength(500).WithMessage("imageUrl tối đa 500 ký tự.")
+            // Cùng luật với form ở frontend: chỉ nhận http(s) hoặc ảnh đã tải lên, chặn kiểu javascript: hay data:.
+            .Must(url => url!.StartsWith("/uploads/", StringComparison.Ordinal) ||
+                         (Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == "http" || uri.Scheme == "https")))
+            .WithMessage("imageUrl phải là địa chỉ http/https hoặc đường dẫn /uploads/...")
+            .When(x => !string.IsNullOrEmpty(x.ImageUrl));
         RuleFor(x => x.OrderIndex).GreaterThanOrEqualTo(0).WithMessage("orderIndex không được âm.");
     }
 }

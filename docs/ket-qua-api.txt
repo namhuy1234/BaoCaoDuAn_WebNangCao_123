@@ -1,4 +1,4 @@
-Ket qua kiem thu API - chay ngay 28/11/2026 14:40
+﻿Ket qua kiem thu API - chay ngay 28/11/2026 21:07
 Dat 74/74 truong hop
 Du lieu sau khi don: 24 danh muc, 120 cong thuc
 
@@ -91,4 +91,3 @@ Du lieu sau khi don: 24 danh muc, 120 cong thuc
 [DAT] 403 DELETE /recipes/{id} (tac gia khac)  RECIPE_FORBIDDEN
 [DAT] 204 DELETE /recipes/{id}
 [DAT] 404 GET    /recipes/{slug} (da xoa mem)  RECIPE_NOT_FOUND
-D
