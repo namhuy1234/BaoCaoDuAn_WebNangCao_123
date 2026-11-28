@@ -1,0 +1,16 @@
+DAT Mọi danh mục đều có ảnh  (24/24)
+DAT Công thức công khai đều có ảnh bìa  (50/50)
+DAT Ảnh món ăn tải được từ máy chủ  (image/jpeg)
+DAT Trang chi tiết có JSON-LD Schema.org Recipe  (Chè ba màu kiểu nhà làm)
+DAT sitemap.xml có trang chủ, danh mục và công thức  (117 URL)
+DAT robots.txt chặn trang quản lý và trỏ tới sitemap
+DAT Tác giả không thấy mục Danh mục trong menu quản lý
+DAT Tác giả mở trang quản lý danh mục bị chặn
+DAT Admin thấy danh sách danh mục kèm ảnh  (24)
+DAT Tên quá ngắn bị báo lỗi ngay
+DAT Thêm danh mục mới
+DAT Sửa tên danh mục
+DAT Xóa danh mục trống
+DAT Không xóa được danh mục còn công thức (409)
+
+Tong: 14/14 dat

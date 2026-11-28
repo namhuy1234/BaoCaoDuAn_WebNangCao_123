@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Token đặt lại mật khẩu (DataProtectorTokenProvider) và Data Protection nằm trong ASP.NET Core -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Cho unit test đọc danh sách món mẫu (SeedData là internal). -->
+    <InternalsVisibleTo Include="CulinaryBlog.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CulinaryBlog.Application\CulinaryBlog.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Bogus" Version="35.6.5" />
+    <PackageReference Include="Google.Apis.Auth" Version="1.78.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.*" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.*" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Template email HTML được nhúng vào assembly để chạy được ở mọi thư mục làm việc. -->
+    <EmbeddedResource Include="Email\Templates\*.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ảnh món ăn mẫu (Wikimedia Commons, giấy phép tự do) chép ra thư mục chạy, seeder gắn vào công thức mẫu. -->
+    <None Include="Persistence\Seed\Images\*.jpg;Persistence\Seed\Images\NGUON_ANH.md" CopyToOutputDirectory="PreserveNewest" Link="SeedImages\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

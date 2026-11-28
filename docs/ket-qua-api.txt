@@ -1,0 +1,93 @@
+﻿Ket qua kiem thu API - chay ngay 28/11/2026 08:07
+Dat 74/74 truong hop
+Du lieu sau khi don: 26 danh muc, 153 cong thuc
+
+== Health checks ==
+[DAT] 200 GET    /health
+[DAT] 200 GET    /health/live
+[DAT] 200 GET    /health/ready
+
+== Xac thuc (/auth) ==
+[DAT] 201 POST   /auth/register
+[DAT] 409 POST   /auth/register (email trung)  AUTH_EMAIL_EXISTS
+[DAT] 422 POST   /auth/register (mat khau yeu)  VALIDATION_ERROR
+[DAT] 200 POST   /auth/login
+[DAT] 401 POST   /auth/login (sai mat khau)  AUTH_INVALID_CREDENTIALS
+[DAT] 401 GET    /auth/me (khong token)
+[DAT] 401 GET    /auth/me (token gia)
+[DAT] 200 GET    /auth/me
+[DAT] 200 PATCH  /auth/me
+[DAT] 422 PATCH  /auth/me (avatarUrl sai)  VALIDATION_ERROR
+[DAT] 200 POST   /auth/refresh
+[DAT] 401 POST   /auth/refresh (dung lai token cu)  AUTH_REFRESH_TOKEN_REVOKED
+[DAT] 401 POST   /auth/refresh (token cung chuoi bi thu hoi)  AUTH_REFRESH_TOKEN_REVOKED
+[DAT] 204 POST   /auth/logout
+[DAT] 401 POST   /auth/refresh (sau khi logout)  AUTH_REFRESH_TOKEN_REVOKED
+[DAT] 401 POST   /auth/google (token sai)  AUTH_GOOGLE_TOKEN_INVALID
+[DAT] 423 POST   /auth/login (sai lan thu 5: khoa)  AUTH_ACCOUNT_LOCKED
+
+== Danh muc (/categories) ==
+[DAT] 200 GET    /categories
+[DAT] 200 GET    /categories/{slug}
+[DAT] 404 GET    /categories/{slug} (khong co)  CATEGORY_NOT_FOUND
+[DAT] 401 POST   /categories (khong token)
+[DAT] 403 POST   /categories (vai tro Author)
+[DAT] 201 POST   /categories (Admin)
+[DAT] 200 PUT    /categories/{id}
+[DAT] 409 PUT    /categories/{id} (trung ten)  CATEGORY_NAME_EXISTS
+[DAT] 409 DELETE /categories/{id} (con cong thuc)  CATEGORY_DELETE_HAS_RECIPES
+[DAT] 204 DELETE /categories/{id}
+
+== Cong thuc (/recipes) ==
+[DAT] 200 GET    /recipes
+[DAT] 200 GET    /recipes/search?q=banh bong (khong dau)
+[DAT] 422 GET    /recipes/search (tu khoa qua ngan)  VALIDATION_ERROR
+[DAT] 200 GET    /recipes/search (ky tu dac biet)
+[DAT] 401 POST   /recipes (khong token)
+[DAT] 422 POST   /recipes (du lieu sai)  VALIDATION_ERROR
+[DAT] 201 POST   /recipes
+[DAT] 403 GET    /recipes/{slug} (khach xem ban nhap)  RECIPE_FORBIDDEN
+[DAT] 200 GET    /recipes/{slug} (tac gia xem ban nhap)
+[DAT] 403 PUT    /recipes/{id} (tac gia khac)  RECIPE_FORBIDDEN
+[DAT] 200 PUT    /recipes/{id}
+[DAT] 409 PUT    /recipes/{id} (rowVersion cu)  RECIPE_CONCURRENCY_CONFLICT
+[DAT] 422 PATCH  /recipes/{id}/publish (chua co buoc)  RECIPE_PUBLISH_INCOMPLETE
+
+== Nguyen lieu (/recipes/{id}/ingredients) ==
+[DAT] 201 POST   /ingredients
+[DAT] 422 POST   /ingredients (quantity am)  VALIDATION_ERROR
+[DAT] 200 PUT    /ingredients/{ingId}
+[DAT] 204 DELETE /ingredients/{ingId}
+[DAT] 404 DELETE /ingredients/{ingId} (da xoa)  INGREDIENT_NOT_FOUND
+
+== Buoc thuc hien (/recipes/{id}/steps) ==
+[DAT] 201 POST   /steps (them B)
+[DAT] 201 POST   /steps (them C)
+[DAT] 201 POST   /steps (them D)
+[DAT] 201 POST   /steps (chen vao vi tri 1)
+[DAT] 200 PUT    /steps/{stepId} (chuyen D len 2)
+[DAT] 200 GET    /recipes/{slug} (thu tu A,D,B,C)
+[DAT] 204 DELETE /steps/{stepId}
+[DAT] 200 GET    /recipes/{slug} (tu danh so lai 1,2,3)
+[DAT] 200 GET    /recipes/{slug} (them sau xoa khong trung so)
+
+== Anh (/recipes/{id}/images) ==
+[DAT] 201 POST   /images
+[DAT] 201 POST   /images (dat lam anh chinh)
+[DAT] 400 POST   /images (file gia mao)  FILE_MIME_INVALID
+[DAT] 400 POST   /images (sai loai)  FILE_MIME_INVALID
+[DAT] 400 POST   /images (qua 5MB)  FILE_SIZE_EXCEEDED
+[DAT] 200 GET    /uploads/... (tai anh)
+[DAT] 200 PATCH  /images/{imgId}
+[DAT] 204 DELETE /images/{imgId}
+[DAT] 200 GET    /recipes/{slug} (anh con lai len lam chinh)
+
+== Trang thai va xoa cong thuc ==
+[DAT] 200 PATCH  /recipes/{id}/publish
+[DAT] 200 PATCH  /recipes/{id}/publish (goi lai, giu ngay cu)
+[DAT] 200 GET    /recipes/{slug} (khach xem bai cong khai)
+[DAT] 200 PATCH  /recipes/{id}/unpublish
+[DAT] 200 PATCH  /recipes/{id}/archive (Admin)
+[DAT] 403 DELETE /recipes/{id} (tac gia khac)  RECIPE_FORBIDDEN
+[DAT] 204 DELETE /recipes/{id}
+[DAT] 404 GET    /recipes/{slug} (da xoa mem)  RECIPE_NOT_FOUND
