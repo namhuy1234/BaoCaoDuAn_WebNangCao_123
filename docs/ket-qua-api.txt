@@ -1,6 +1,6 @@
-﻿Ket qua kiem thu API - chay ngay 28/11/2026 08:07
+Ket qua kiem thu API - chay ngay 28/11/2026 14:40
 Dat 74/74 truong hop
-Du lieu sau khi don: 26 danh muc, 153 cong thuc
+Du lieu sau khi don: 24 danh muc, 120 cong thuc
 
 == Health checks ==
 [DAT] 200 GET    /health
@@ -77,7 +77,7 @@ Du lieu sau khi don: 26 danh muc, 153 cong thuc
 [DAT] 400 POST   /images (file gia mao)  FILE_MIME_INVALID
 [DAT] 400 POST   /images (sai loai)  FILE_MIME_INVALID
 [DAT] 400 POST   /images (qua 5MB)  FILE_SIZE_EXCEEDED
-[DAT] 200 GET    /uploads/... (tai anh)
+[DAT] 200 GET    tai anh vua upload
 [DAT] 200 PATCH  /images/{imgId}
 [DAT] 204 DELETE /images/{imgId}
 [DAT] 200 GET    /recipes/{slug} (anh con lai len lam chinh)
@@ -91,3 +91,4 @@ Du lieu sau khi don: 26 danh muc, 153 cong thuc
 [DAT] 403 DELETE /recipes/{id} (tac gia khac)  RECIPE_FORBIDDEN
 [DAT] 204 DELETE /recipes/{id}
 [DAT] 404 GET    /recipes/{slug} (da xoa mem)  RECIPE_NOT_FOUND
+D

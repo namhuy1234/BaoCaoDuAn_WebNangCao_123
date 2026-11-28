@@ -77,6 +77,11 @@ def png(width=4, height=3, color=(200, 80, 30)):
             + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
+def media(url):
+    """Ảnh trên MinIO là địa chỉ đầy đủ; ảnh lưu đĩa (Storage:Provider=Local) dạng /uploads/... thì ghép địa chỉ API."""
+    return url if url.startswith("http") else BASE + url
+
+
 def check(name, ok, info=""):
     ok = bool(ok)
     results.append(ok)
@@ -157,8 +162,8 @@ check("Khách xem bản nháp -> 403", s == 403, s)
 # ---------------------------------------------------------------- upload ảnh
 s, img1 = upload(f"/recipes/{rid}/images", "mon.png", png(), "image/png", A_TOKEN, {"altText": "Ảnh chính"})
 check("Upload ảnh PNG hợp lệ -> 201, ảnh đầu là ảnh chính", s == 201 and img1["isPrimary"], s)
-st, _, hdr = request("GET", BASE + img1["originalUrl"])
-check("Ảnh tải lên xem được qua /uploads", st == 200 and hdr.get("Content-Type") == "image/png", st)
+st, _, hdr = request("GET", media(img1["originalUrl"]))
+check("Ảnh tải lên xem được qua kho lưu file (MinIO)", st == 200 and hdr.get("Content-Type") == "image/png", st)
 s, img2 = upload(f"/recipes/{rid}/images", "mon2.png", png(color=(20, 120, 60)), "image/png", A_TOKEN)
 check("Upload ảnh thứ hai không thành ảnh chính", s == 201 and not img2["isPrimary"], s)
 s, b = upload(f"/recipes/{rid}/images", "gia.png", b"day khong phai anh png" * 3, "image/png", A_TOKEN)
@@ -174,8 +179,8 @@ check("Đặt ảnh thứ hai làm ảnh chính", s == 200 and b["isPrimary"], s
 s, b = call("GET", f"/recipes/manage/{rid}", token=A_TOKEN)
 check("Chỉ còn một ảnh chính", s == 200 and [i["id"] for i in b["images"] if i["isPrimary"]] == [img2["id"]])
 s, _ = call("DELETE", f"/recipes/{rid}/images/{img1['id']}", token=A_TOKEN)
-st, _, _ = request("GET", BASE + img1["originalUrl"])
-check("Xóa ảnh -> 204 và file trên đĩa bị xóa", s == 204 and st == 404, (s, st))
+st, _, _ = request("GET", media(img1["originalUrl"]))
+check("Xóa ảnh -> 204 và file trong kho bị xóa", s == 204 and st == 404, (s, st))
 
 # ---------------------------------------------------------------- trạng thái
 s, b = call("PATCH", f"/recipes/{rid}/publish", token=A_TOKEN)
@@ -250,10 +255,10 @@ check("Trạng thái lọc không hợp lệ -> 422", s == 422, s)
 # ---------------------------------------------------------------- ảnh đại diện
 s, prof = upload("/auth/me/avatar", "avatar.png", png(8, 8), "image/png", A_TOKEN)
 first_avatar = prof.get("avatarUrl") if isinstance(prof, dict) else None
-check("Upload ảnh đại diện -> hồ sơ có avatarUrl /uploads/avatars/", s == 200 and first_avatar.startswith("/uploads/avatars/"), s)
+check("Upload ảnh đại diện -> hồ sơ có avatarUrl trong thư mục avatars", s == 200 and "/avatars/" in first_avatar, s)
 s, prof = upload("/auth/me/avatar", "avatar2.png", png(8, 8, (0, 0, 255)), "image/png", A_TOKEN)
-st_old, _, _ = request("GET", BASE + first_avatar)
-st_new, _, _ = request("GET", BASE + prof["avatarUrl"])
+st_old, _, _ = request("GET", media(first_avatar))
+st_new, _, _ = request("GET", media(prof["avatarUrl"]))
 check("Đổi ảnh đại diện: ảnh cũ bị xóa, ảnh mới xem được", st_old == 404 and st_new == 200, (st_old, st_new))
 s, b = call("PATCH", "/auth/me", {"avatarUrl": "javascript:alert(1)"}, A_TOKEN)
 check("avatarUrl dạng javascript: bị chặn -> 422", s == 422, s)

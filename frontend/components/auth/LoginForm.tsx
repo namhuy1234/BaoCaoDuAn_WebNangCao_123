@@ -11,6 +11,7 @@ import { authApi } from "@/lib/api/auth";
 import { applyServerErrors } from "@/lib/forms";
 import { loginSchema, type LoginValues } from "@/lib/validation/auth";
 import { AuthCard } from "./AuthCard";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 import { useSignIn } from "./useSignIn";
 
 export function LoginForm() {
@@ -73,6 +74,7 @@ export function LoginForm() {
           {isSubmitting && <Spinner className="text-primary-foreground" />} Đăng nhập
         </Button>
       </form>
+      <GoogleSignInButton />
     </AuthCard>
   );
 }

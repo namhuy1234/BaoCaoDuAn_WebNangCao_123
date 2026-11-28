@@ -18,6 +18,7 @@ public class DbSeeder(
     RoleManager<IdentityRole> roleManager,
     IConfiguration configuration,
     IFileStorageService storage,
+    IBackgroundJobs jobs,
     ILogger<DbSeeder> logger)
 {
     private const int MinIngredients = 10, MaxIngredients = 15;
@@ -74,12 +75,13 @@ public class DbSeeder(
             .Where(r => !r.Images.Any())
             .ToListAsync(cancellationToken);
         var added = 0;
+        var newImages = new List<RecipeImage>();
         foreach (var recipe in recipes)
         {
             var dish = dishes.FirstOrDefault(d => recipe.Title == d || recipe.Title.StartsWith(d + " ", StringComparison.Ordinal));
             if (dish is null || !files.TryGetValue(SlugHelper.Generate(dish), out var file)) continue;
 
-            recipe.AddImage(await CopyAsync(file, $"recipes/{recipe.Id}", cancellationToken), dish);
+            newImages.Add(recipe.AddImage(await CopyAsync(file, $"recipes/{recipe.Id}", cancellationToken), dish));
             added++;
         }
 
@@ -99,6 +101,8 @@ public class DbSeeder(
 
         if (added == 0) return;
         await db.SaveChangesAsync(cancellationToken);
+        foreach (var image in newImages)
+            jobs.EnqueueImageResize(image.Id); // FR-JOB-002: tạo ảnh vừa và ảnh thu nhỏ chạy nền
         logger.LogInformation("Đã gắn {Count} ảnh món ăn mẫu cho công thức và danh mục.", added);
     }
 

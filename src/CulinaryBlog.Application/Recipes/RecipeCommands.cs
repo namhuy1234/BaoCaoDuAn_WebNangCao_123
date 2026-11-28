@@ -189,7 +189,10 @@ public class ChangeRecipeStatusHandler(
 
         switch (request.Action)
         {
-            case RecipeAction.Publish: recipe.Publish(DateTime.UtcNow); break;
+            case RecipeAction.Publish:
+                recipe.Publish(DateTime.UtcNow);
+                AppMetrics.RecipesPublished.Add(1);
+                break;
             case RecipeAction.Unpublish: recipe.Unpublish(); break;
             default: recipe.Archive(); break;
         }

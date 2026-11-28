@@ -10,7 +10,7 @@ DAT Mật khẩu mới đăng nhập được  (200)
 DAT Quên mật khẩu, email không tồn tại -> vẫn 202  (202)
 DAT Quên mật khẩu, email sai định dạng -> 422  (422)
 DAT Quên mật khẩu, email có thật -> 202  (202)
-DAT MailHog nhận email có liên kết đặt lại  (http://localhost:3000/reset-password?email=thu-mat-khau-87d5)
+DAT MailHog nhận email có liên kết đặt lại  (http://localhost:3000/reset-password?email=thu-mat-khau-08bd)
 DAT Liên kết chứa đúng email
 DAT Đặt lại: token giả -> 400  (400)
 DAT Đặt lại: mật khẩu yếu -> 422  (422)
@@ -18,6 +18,6 @@ DAT Đặt lại thành công -> 204  (204)
 DAT Token đã dùng không dùng lại được -> 400  (400)
 DAT Mọi phiên cũ bị thu hồi sau khi đặt lại  (401)
 DAT Đăng nhập bằng mật khẩu mới  (200)
-DAT Quên mật khẩu trả về nhanh như nhau dù email có hay không  (có: 0.01s, không: 0.01s)
+DAT Quên mật khẩu trả về nhanh như nhau dù email có hay không  (có: 0.09s, không: 0.02s)
 
 Tong: 21/21 dat

@@ -11,7 +11,8 @@ public record IngredientDto(Guid Id, string Name, decimal? Quantity, string? Uni
 
 public record StepDto(Guid Id, int StepNumber, string Title, string Description, int? TimerMinutes, string? ImageUrl);
 
-public record ImageDto(Guid Id, string OriginalUrl, string? AltText, bool IsPrimary, int OrderIndex);
+public record ImageDto(Guid Id, string OriginalUrl, string? AltText, bool IsPrimary, int OrderIndex,
+    string? MediumUrl = null, string? ThumbnailUrl = null);
 
 public record NutritionDto(
     decimal? Calories, decimal? Protein, decimal? Carbohydrates, decimal? Fat, decimal? Fiber, decimal? Sodium);

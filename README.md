@@ -10,7 +10,7 @@
 | Mã nguồn từng lab | https://github.com/namhuy1234/DNH_Web-n-ng-cao_CTK47-PM (nhánh `huy-lab2` … `huy-lab8`) |
 | Đặc tả | SRS Culinary Blog v1.0.0 |
 
-Backend **.NET 10 Minimal API** theo Clean Architecture + CQRS (MediatR), **PostgreSQL 16**;
+Backend **.NET 10 Minimal API** theo Clean Architecture + CQRS (MediatR), **PostgreSQL 16**, **MinIO**, **Redis**, **Hangfire**, **OpenTelemetry**;
 frontend **Next.js 16** (App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui).
 Dữ liệu mẫu gồm 24 danh mục, 120 công thức, **mỗi món đều có ảnh** (ảnh tự do bản quyền từ Wikimedia Commons).
 
@@ -23,7 +23,7 @@ Trạng thái ghi đúng theo mã nguồn hiện tại: **Hoàn thành**, **Mộ
 | Nhóm yêu cầu | Nội dung | Backend | Frontend | Trạng thái |
 |---|---|---|---|---|
 | FR-AUTH-001, 002 | Đăng ký, đăng nhập (khóa 15 phút khi sai 5 lần), email chào mừng | `/auth/register`, `/auth/login` | `/register`, `/login` | Hoàn thành |
-| FR-AUTH-003 | Đăng nhập Google OAuth 2.0 | `/auth/google` (kiểm tra ID token) | Chưa có nút Google | Một phần |
+| FR-AUTH-003 | Đăng nhập Google OAuth 2.0 | `/auth/google` kiểm tra ID token | Nút “Tiếp tục với Google” (hiện khi điền `NEXT_PUBLIC_GOOGLE_CLIENT_ID`) | Hoàn thành |
 | FR-AUTH-004, 005 | Làm mới token (xoay vòng refresh token), đăng xuất thu hồi token | `/auth/refresh`, `/auth/logout` | Tự refresh khi 401 | Hoàn thành |
 | FR-AUTH-006, 007 | Xem, cập nhật hồ sơ, ảnh đại diện | `/auth/me`, `/auth/me/avatar` | `/dashboard/profile` | Hoàn thành |
 | Bổ sung | Đổi mật khẩu, quên/đặt lại mật khẩu qua email | `/auth/change-password`, `/auth/forgot-password`, `/auth/reset-password` | `/dashboard/password`, `/forgot-password`, `/reset-password` | Hoàn thành |
@@ -36,12 +36,13 @@ Trạng thái ghi đúng theo mã nguồn hiện tại: **Hoàn thành**, **Mộ
 | FR-RCP-008 | Upload ảnh, ảnh chính, xóa ảnh | Kiểm tra MIME + magic bytes, tối đa 5 MB | Kéo thả, tiến độ, ảnh bìa | Hoàn thành |
 | FR-RCP-009, 010 | Thêm/sửa/xóa nguyên liệu và bước, sắp lại thứ tự bước | `/recipes/{id}/ingredients`, `/steps` | Form động trong trang sửa | Hoàn thành |
 | FR-SRCH-001 → 004 | Tìm kiếm toàn văn (tsvector), lọc, sắp xếp, phân trang | `GET /recipes/search` | `/recipes/search` | Hoàn thành |
-| FR-FILE-001, 002 | Lưu và xóa file | Lưu trên đĩa máy chủ (`IFileStorageService`) thay cho MinIO | – | Một phần |
-| FR-JOB-001 → 003 | Tác vụ nền Hangfire: email chào mừng, thu nhỏ ảnh, sitemap định kỳ | Email gửi trực tiếp; chưa có Hangfire, chưa thu nhỏ ảnh | Sitemap sinh động ở `/sitemap.xml` | Một phần |
+| FR-FILE-001, 002 | Lưu và xóa file trên MinIO | `MinioFileStorageService`, bucket đọc công khai, xóa cả ảnh thu nhỏ | Ảnh hiển thị từ http://localhost:9000 | Hoàn thành |
+| FR-JOB-001 → 003 | Tác vụ nền Hangfire: email (thử lại 3 lần), thu nhỏ ảnh 300x300 + 800x600, sitemap 02:00 UTC | Hangfire + PostgreSQL, trang `/hangfire` | Thẻ dùng ảnh 800x600 | Hoàn thành |
 | FR-OBS-001, 002 | Health check, log có cấu trúc (Serilog, CorrelationId) | `/health`, `/health/live`, `/health/ready`, log JSON theo ngày | `/dashboard/logs` | Hoàn thành |
-| FR-OBS-003 | OpenTelemetry tracing và metrics | Chưa làm | – | Chưa làm |
+| FR-OBS-003 | OpenTelemetry tracing và metrics | Trace (HTTP, SQL) gửi Jaeger, chỉ số ở `/metrics` | – | Hoàn thành |
 | NFR-SEC | Băm mật khẩu Identity, JWT 15 phút, rate limit, CORS, header bảo mật, phân quyền theo chủ bài | Có | Token trong bộ nhớ | Hoàn thành |
-| NFR-PERF-003 | Redis cache | Chưa làm (dùng cache của Next.js `use cache` + `updateTag`) | – | Chưa làm |
+| NFR-PERF-001, 002 | p95 ≤ 500 ms, ≥ 100 người dùng đồng thời | Đo 100 luồng song song: 0 lỗi, p95 169–434 ms (`docs/ket-qua-tai-100-nguoi.txt`) | – | Hoàn thành |
+| NFR-PERF-003 | Redis cache | Danh mục 30 phút; danh sách, tìm kiếm, chi tiết 5 phút; tự xóa khi dữ liệu đổi | – | Hoàn thành |
 | NFR-SEO | Metadata, Open Graph, JSON-LD `Recipe`, `sitemap.xml`, `robots.txt`, slug thân thiện | – | Có | Hoàn thành |
 
 ---
@@ -56,6 +57,8 @@ Trạng thái ghi đúng theo mã nguồn hiện tại: **Hoàn thành**, **Mộ
 | API (Python) | `python scripts/test_lab8_api.py` | xem `docs/ket-qua-api-lab8.txt` |
 | Giao diện (Playwright) | `python scripts/test_lab8_ui.py` | xem `docs/ket-qua-giao-dien-lab8.txt` |
 | Bảo mật | `python scripts/test_security.py` | xem `docs/ket-qua-bao-mat.txt` |
+| Hạ tầng (MinIO, Hangfire, Redis, OpenTelemetry) | `python scripts/test_hatang.py` | 19/19 đạt |
+| Đo tải 100 người dùng | `node tools/load-test.mjs --requests 3000 --concurrency 100` | `docs/ket-qua-tai-100-nguoi.txt` |
 | Chạy thử như máy mới | `bash scripts/smoke-test.sh` | CI job `smoke` trên GitHub Actions |
 
 CI (`.github/workflows/ci.yml`) chạy ở mỗi lần đẩy code: build + test backend, kiểm tra kiểu + lint + test + build frontend,
@@ -80,6 +83,10 @@ Mật khẩu mẫu là `Seed:Password` trong `src/CulinaryBlog.API/appsettings.D
 | Tài liệu API (Scalar) | http://localhost:5000/scalar/v1 |
 | Health check | http://localhost:5000/health |
 | MailHog (email thử nghiệm) | http://localhost:8025 |
+| MinIO (kho ảnh, đăng nhập `culinary` / `culinary_dev_only`) | http://localhost:9001 |
+| Hangfire (tác vụ nền) | http://localhost:5000/hangfire |
+| Jaeger (trace OpenTelemetry) | http://localhost:16686 |
+| Chỉ số Prometheus | http://localhost:5000/metrics |
 | Sitemap | http://localhost:3000/sitemap.xml |
 
 ---

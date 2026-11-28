@@ -1,8 +1,6 @@
-using System.Net;
-using System.Net.Mail;
-using System.Threading.Channels;
 using CulinaryBlog.Application.Common;
-using Microsoft.Extensions.Hosting;
+using CulinaryBlog.Infrastructure.Jobs;
+using Hangfire;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -24,21 +22,11 @@ public class EmailOptions
 
 public record EmailMessage(string To, string Subject, string HtmlBody);
 
-/// <summary>Hàng đợi email trong bộ nhớ; giới hạn để không bị dồn vô hạn khi SMTP lỗi.</summary>
-public class EmailQueue
-{
-    private readonly Channel<EmailMessage> _channel = Channel.CreateBounded<EmailMessage>(
-        new BoundedChannelOptions(500) { FullMode = BoundedChannelFullMode.DropWrite });
-
-    public bool TryEnqueue(EmailMessage message) => _channel.Writer.TryWrite(message);
-    public ChannelReader<EmailMessage> Reader => _channel.Reader;
-}
-
 /// <summary>
-/// Dựng email rồi đưa vào hàng đợi, không chờ gửi SMTP. Nhờ vậy "quên mật khẩu" trả về
+/// Dựng email rồi đưa vào hàng đợi Hangfire (FR-JOB-001), không chờ gửi SMTP. Nhờ vậy "quên mật khẩu" trả về
 /// cùng tốc độ dù email có tài khoản hay không (không lộ email đã đăng ký qua thời gian phản hồi).
 /// </summary>
-public class AuthEmailService(IOptions<EmailOptions> options, EmailQueue queue, ILogger<AuthEmailService> logger)
+public class AuthEmailService(IOptions<EmailOptions> options, IBackgroundJobClient jobs, ILogger<AuthEmailService> logger)
     : IAuthEmailService
 {
     private readonly EmailOptions _options = options.Value;
@@ -79,51 +67,7 @@ public class AuthEmailService(IOptions<EmailOptions> options, EmailQueue queue, 
 
     private void Enqueue(EmailMessage message)
     {
-        if (!queue.TryEnqueue(message))
-            logger.LogError("Hàng đợi email đầy, bỏ email \"{Subject}\"", message.Subject);
-    }
-}
-
-/// <summary>Dịch vụ chạy nền lấy email từ hàng đợi và gửi qua SMTP.</summary>
-public class EmailSenderService(
-    EmailQueue queue, IOptions<EmailOptions> options, IHostEnvironment environment, ILogger<EmailSenderService> logger)
-    : BackgroundService
-{
-    private readonly EmailOptions _options = options.Value;
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        await foreach (var message in queue.Reader.ReadAllAsync(stoppingToken))
-        {
-            try
-            {
-                await SendAsync(message, stoppingToken);
-            }
-            catch (Exception ex) when (ex is SmtpException or InvalidOperationException or IOException)
-            {
-                // Không có người dùng nào chờ kết quả: chỉ ghi log để quản trị xử lý.
-                logger.LogError(ex, "Gửi email tới {To} thất bại", message.To);
-            }
-        }
-    }
-
-    private async Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
-    {
-        if (string.IsNullOrWhiteSpace(_options.SmtpHost))
-        {
-            // Email chứa token bí mật: chỉ ghi nội dung ra log ở máy phát triển, không bao giờ ở production.
-            if (environment.IsDevelopment())
-                logger.LogWarning("Chưa cấu hình Email:SmtpHost, email tới {To}:\n{Html}", message.To, message.HtmlBody);
-            else
-                logger.LogError("Chưa cấu hình Email:SmtpHost, không gửi được email tới {To}", message.To);
-            return;
-        }
-
-        using var mail = new MailMessage(_options.From, message.To, message.Subject, message.HtmlBody) { IsBodyHtml = true };
-        using var client = new SmtpClient(_options.SmtpHost, _options.SmtpPort) { EnableSsl = _options.SmtpSsl };
-        if (!string.IsNullOrEmpty(_options.SmtpUser))
-            client.Credentials = new NetworkCredential(_options.SmtpUser, _options.SmtpPassword);
-
-        await client.SendMailAsync(mail, cancellationToken);
+        var id = jobs.Enqueue<EmailJob>(job => job.SendAsync(message, CancellationToken.None));
+        logger.LogInformation("Đã đưa email \"{Subject}\" vào hàng đợi (job {JobId})", message.Subject, id);
     }
 }

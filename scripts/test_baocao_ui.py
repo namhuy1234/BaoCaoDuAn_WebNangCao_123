@@ -33,7 +33,8 @@ check("Mọi danh mục đều có ảnh", cats and all(c["imageUrl"] for c in c
 _, body, _ = get(API + "/api/v1/recipes?pageSize=50")
 items = json.loads(body)["items"]
 check("Công thức công khai đều có ảnh bìa", items and all(r["primaryImageUrl"] for r in items), f"{sum(1 for r in items if r['primaryImageUrl'])}/{len(items)}")
-status, _, ctype = get(API + items[0]["primaryImageUrl"])
+u = items[0]["primaryImageUrl"]
+status, _, ctype = get(u if u.startswith("http") else API + u)
 check("Ảnh món ăn tải được từ máy chủ", status == 200 and ctype.startswith("image/jpeg"), ctype)
 
 # ----- SEO

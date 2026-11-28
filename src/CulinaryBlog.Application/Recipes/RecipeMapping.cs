@@ -14,7 +14,7 @@ public static class RecipeMapping
         => new(s.Id, s.StepNumber, s.Title, s.Description, s.TimerMinutes, s.ImageUrl);
 
     public static ImageDto ToDto(this RecipeImage i)
-        => new(i.Id, i.OriginalUrl, i.AltText, i.IsPrimary, i.OrderIndex);
+        => new(i.Id, i.OriginalUrl, i.AltText, i.IsPrimary, i.OrderIndex, i.MediumUrl, i.ThumbnailUrl);
 }
 
 public class RecipeSummaryMapper(IUserReader users)
@@ -27,7 +27,8 @@ public class RecipeSummaryMapper(IUserReader users)
         return recipes.Select(r => new RecipeSummaryDto(
                 r.Id, r.Title, r.Slug, r.Description, r.PrepTime, r.CookTime, r.Servings, r.Difficulty, r.Status,
                 r.Category.Name, authors.GetValueOrDefault(r.AuthorId, ""),
-                r.Images.FirstOrDefault(i => i.IsPrimary)?.OriginalUrl, r.CreatedAt))
+                // Thẻ danh sách dùng ảnh vừa 800x600 nếu job nền đã tạo xong, nhẹ hơn ảnh gốc.
+                r.Images.FirstOrDefault(i => i.IsPrimary) is { } p ? p.MediumUrl ?? p.OriginalUrl : null, r.CreatedAt))
             .ToList();
     }
 }

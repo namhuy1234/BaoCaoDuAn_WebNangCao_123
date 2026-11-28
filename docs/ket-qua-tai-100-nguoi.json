@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-28T07:07:11.566Z",
+  "total": 3000,
+  "concurrency": 100,
+  "results": [
+    {
+      "endpoint": "GET /categories",
+      "ok": 3000,
+      "errors": 0,
+      "limited": 0,
+      "rps": 706,
+      "p50": 127,
+      "p95": 244,
+      "p99": 295,
+      "max": 319
+    },
+    {
+      "endpoint": "GET /recipes",
+      "ok": 3000,
+      "errors": 0,
+      "limited": 0,
+      "rps": 452,
+      "p50": 193,
+      "p95": 434,
+      "p99": 590,
+      "max": 649
+    },
+    {
+      "endpoint": "GET /recipes/search",
+      "ok": 3000,
+      "errors": 0,
+      "limited": 0,
+      "rps": 824,
+      "p50": 115,
+      "p95": 177,
+      "p99": 249,
+      "max": 280
+    },
+    {
+      "endpoint": "GET /recipes/{slug}",
+      "ok": 3000,
+      "errors": 0,
+      "limited": 0,
+      "rps": 903,
+      "p50": 106,
+      "p95": 169,
+      "p99": 186,
+      "max": 232
+    }
+  ]
+}

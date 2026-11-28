@@ -75,7 +75,40 @@ def main():
 
         # ----- Tài liệu API và hộp thư thử nghiệm
         page.goto(API + "/scalar/v1", wait_until="networkidle"); page.wait_for_timeout(2500); shot(page, "20-tai-lieu-api")
+        # Email quên mật khẩu đi qua hàng đợi Hangfire rồi tới MailHog.
+        urllib.request.urlopen(urllib.request.Request("http://localhost:8025/api/v1/messages", method="DELETE"), timeout=10)
+        req = urllib.request.Request(API + "/api/v1/auth/forgot-password", data=json.dumps({"email": ADMIN[0]}).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        urllib.request.urlopen(req, timeout=30)
+        page.wait_for_timeout(5000)
         page.goto("http://localhost:8025", wait_until="networkidle"); shot(page, "21-mailhog")
+
+        # ----- Hạ tầng cuối kỳ: MinIO, Hangfire, Jaeger, /metrics, sitemap
+        page.goto("http://localhost:9001/login", wait_until="networkidle")
+        page.fill("#accessKey", "culinary"); page.fill("#secretKey", "culinary_dev_only")
+        page.locator("button[type=submit]").click()
+        page.wait_for_timeout(3000)
+        page.goto("http://localhost:9001/browser/culinary/cmVjaXBlcy8=", wait_until="networkidle"); page.wait_for_timeout(2500)
+        shot(page, "22-minio-bucket")
+        page.goto(API + "/hangfire/jobs/succeeded", wait_until="networkidle"); shot(page, "23-hangfire-job-thanh-cong")
+        page.goto(API + "/hangfire/recurring", wait_until="networkidle"); shot(page, "24-hangfire-dinh-ky")
+        page.goto("http://localhost:16686/search?service=CulinaryBlog.API&operation=GET%20%2Fapi%2Fv%7Bversion%3AapiVersion%7D%2Frecipes%2F%7Bslug%7D&limit=20&lookback=1h",
+                  wait_until="networkidle"); page.wait_for_timeout(2500)
+        shot(page, "25-jaeger-danh-sach-trace")
+        # Mở trace chậm nhất (lần đọc không trúng cache nên có các span câu lệnh SQL).
+        traces = json.loads(urllib.request.urlopen(
+            "http://localhost:16686/api/traces?service=CulinaryBlog.API&limit=50&lookback=1h", timeout=60).read())["data"]
+        slowest = max(traces, key=lambda t: len(t["spans"]))
+        page.goto(f"http://localhost:16686/trace/{slowest['traceID']}", wait_until="networkidle"); page.wait_for_timeout(2500)
+        shot(page, "26-jaeger-chi-tiet-trace")
+        page.goto(API + "/metrics", wait_until="networkidle")
+        # /metrics rất dài: chỉ giữ lại các dòng chỉ số nghiệp vụ culinary_* và số request HTTP để dễ đọc trên ảnh.
+        page.evaluate("""() => { const pre = document.querySelector('pre') || document.body;
+            const nl = String.fromCharCode(10);
+            const keep = pre.innerText.split(nl).filter(l => /culinary_|^# (HELP|TYPE) culinary|http_server_request_duration_seconds_count/.test(l));
+            pre.innerText = keep.slice(0, 45).join(nl); }""")
+        shot(page, "27-metrics")
+        page.goto(API + "/sitemap.xml", wait_until="networkidle"); shot(page, "28-sitemap")
         browser.close()
 
 

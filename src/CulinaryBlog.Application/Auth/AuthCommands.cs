@@ -28,7 +28,9 @@ public class RegisterHandler(IIdentityService identity, SessionIssuer sessions, 
     {
         var user = await identity.RegisterAsync(request.Email.Trim(), request.Password, request.DisplayName.Trim());
         // Email đi qua hàng đợi chạy nền nên không làm chậm việc đăng ký.
+        // FR-JOB-001: email chào mừng đưa vào hàng đợi Hangfire, không làm chậm việc đăng ký.
         await emails.SendWelcomeAsync(user.Email, user.DisplayName, cancellationToken);
+        AppMetrics.UsersRegistered.Add(1);
         return await sessions.IssueAsync(user, cancellationToken);
     }
 }

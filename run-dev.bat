@@ -42,16 +42,16 @@ netstat -ano | findstr /r /c:":3000 .*LISTENING" >nul && (
 echo [OK] May da du phan mem can thiet.
 if /i "%~1"=="check" exit /b 0
 
-echo [1/3] Khoi dong PostgreSQL bang Docker (cong %POSTGRES_PORT%)...
+echo [1/3] Khoi dong PostgreSQL, MinIO, Redis, Jaeger, MailHog bang Docker (PostgreSQL cong %POSTGRES_PORT%)... lan dau tai image mat vai phut
 docker compose up -d --wait
 if errorlevel 1 (
-    echo [LOI] Khong khoi dong duoc PostgreSQL.
+    echo [LOI] Khong khoi dong duoc cac dich vu Docker.
     echo       Neu bao "port is already allocated": may da cai PostgreSQL rieng o cong %POSTGRES_PORT%.
     echo       Cach sua: set POSTGRES_PORT=5433 roi chay lai run-dev.bat
     exit /b 1
 )
 rem Doi cong PostgreSQL thi chuoi ket noi cua API cung phai doi theo.
-if not "%POSTGRES_PORT%"=="5432" set "ConnectionStrings__Default=Host=127.0.0.1;Port=%POSTGRES_PORT%;Database=%DB_NAME%;Username=culinary;Password=culinary_dev_only"
+if not "%POSTGRES_PORT%"=="5432" set "ConnectionStrings__Default=Host=127.0.0.1;Port=%POSTGRES_PORT%;Database=%DB_NAME%;Username=culinary;Password=culinary_dev_only;Maximum Pool Size=50"
 
 echo [2/3] Chay backend tai http://localhost:5000 (lan dau tu tao database %DB_NAME% va du lieu mau)...
 start "Culinary Blog API" cmd /k "dotnet run --project src\CulinaryBlog.API"

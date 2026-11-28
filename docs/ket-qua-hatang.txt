@@ -1,0 +1,21 @@
+DAT Đăng ký tài khoản thử  (201)
+DAT FR-JOB-001: email chào mừng do job Hangfire gửi tới MailHog
+DAT Tải ảnh 1200x900 lên  (201)
+DAT FR-FILE-001: ảnh lưu trên MinIO (địa chỉ bucket culinary)  (http://localhost:9000/culinary/recipes/fc50df4f-12ea-4b9e-a12d-3c2c2c4b141d/d5396fdfeb0543eaaca4b146e4feae36.png)
+DAT Ảnh trên MinIO đọc công khai được (bucket policy)  (200)
+DAT FR-JOB-002: job nền tạo ảnh vừa và ảnh thu nhỏ
+DAT Ảnh thu nhỏ đúng 300x300  ((300, 300))
+DAT Ảnh vừa nằm trong khung 800x600, giữ tỉ lệ 4:3  ((800, 600))
+DAT FR-FILE-002: xóa ảnh xóa cả ảnh gốc, ảnh vừa, ảnh thu nhỏ trên MinIO  ((204, [404, 404, 404]))
+DAT NFR-PERF-003: danh sách danh mục được cache trong Redis
+DAT Cache danh mục có hạn 30 phút  (1800)
+DAT Đăng bài làm cache danh mục bị xóa ngay (số bài thay đổi)  (200)
+DAT Đọc lại danh mục thấy số bài mới (không dùng dữ liệu cũ)  ((4, 5))
+DAT FR-JOB-003: /sitemap.xml do job tạo, đúng chuẩn sitemaps.org  (200)
+DAT Job sitemap được lên lịch định kỳ (cron 0 2 * * *)  (200)
+DAT FR-OBS-003: /metrics có chỉ số HTTP của ASP.NET Core  (200)
+DAT Có chỉ số nghiệp vụ tự định nghĩa (ảnh tải lên, bài đăng)
+DAT Jaeger nhận trace của API  (20)
+DAT Trace có cả span câu lệnh SQL tới PostgreSQL  (['DELETE', 'DELETE /api/v{version:apiVersion}/recipes/{id:guid}/images/{imageId:guid}', 'GET', 'GET /api/v{version:apiVersion}/categories/', 'GET /api/v{version:apiVersion}/recipes/manage/{id:guid}'])
+
+Tong: 19/19 dat

@@ -21,11 +21,11 @@ docker info >/dev/null 2>&1 || { echo "[LOI] Docker chua chay"; exit 1; }
 echo "[OK] May da du phan mem can thiet."
 [ "${1:-}" = "check" ] && exit 0
 
-echo "[1/3] Khoi dong PostgreSQL (cong $POSTGRES_PORT)..."
+echo "[1/3] Khoi dong PostgreSQL, MinIO, Redis, Jaeger, MailHog bang Docker (PostgreSQL cong $POSTGRES_PORT)..."
 docker compose up -d --wait || {
   echo "[LOI] Neu bao 'port is already allocated': chay lai voi POSTGRES_PORT=5433 bash run-dev.sh"; exit 1; }
 if [ "$POSTGRES_PORT" != "5432" ]; then
-  export ConnectionStrings__Default="Host=127.0.0.1;Port=$POSTGRES_PORT;Database=$DB_NAME;Username=culinary;Password=culinary_dev_only"
+  export ConnectionStrings__Default="Host=127.0.0.1;Port=$POSTGRES_PORT;Database=$DB_NAME;Username=culinary;Password=culinary_dev_only;Maximum Pool Size=50"
 fi
 
 echo "[2/3] Chay backend tai http://localhost:5000 ..."

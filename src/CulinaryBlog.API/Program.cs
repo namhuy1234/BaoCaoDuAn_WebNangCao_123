@@ -7,13 +7,17 @@ using CulinaryBlog.Application;
 using CulinaryBlog.Application.Common;
 using CulinaryBlog.Infrastructure;
 using CulinaryBlog.Infrastructure.Persistence;
+using CulinaryBlog.Infrastructure.Jobs;
 using CulinaryBlog.Infrastructure.Persistence.Seed;
+using Hangfire;
+using Hangfire.Dashboard;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddSerilogLogging();
+builder.AddObservability();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -76,6 +80,13 @@ app.UseAuthentication();
 app.UseUserLogContext();
 app.UseAuthorization();
 
+// Trang theo dõi tác vụ nền Hangfire: chỉ mở được từ chính máy chủ (localhost).
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    DashboardTitle = "Culinary Blog – tác vụ nền",
+    Authorization = [new LocalRequestsOnlyAuthorizationFilter()]
+});
+
 // Môi trường phát triển: tự cập nhật schema và tạo dữ liệu mẫu.
 if (app.Configuration.GetValue<bool>("Database:MigrateAndSeed"))
 {
@@ -86,7 +97,27 @@ if (app.Configuration.GetValue<bool>("Database:MigrateAndSeed"))
     await seeder.SeedImagesAsync();
 }
 
+// FR-JOB-003: tạo sitemap.xml mỗi ngày lúc 02:00 UTC.
+app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<SitemapJob>(
+    SitemapJob.RecurringId, job => job.RunAsync(CancellationToken.None), "0 2 * * *",
+    new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+
 app.MapGet("/", () => Results.Ok(new { name = "Culinary Blog API", status = "running" })).ExcludeFromDescription();
+
+// Sitemap do job nền tạo; chưa có (lần chạy đầu) thì tạo ngay.
+app.MapGet("/sitemap.xml", async (IFileStorageService storage, SitemapJob job, CancellationToken ct) =>
+{
+    var file = await storage.OpenReadAsync(storage.UrlOf(SitemapJob.Key), ct);
+    if (file is null)
+    {
+        await job.RunAsync(ct);
+        file = await storage.OpenReadAsync(storage.UrlOf(SitemapJob.Key), ct);
+    }
+    return file is null ? Results.NotFound() : Results.Stream(file, "application/xml; charset=utf-8");
+}).ExcludeFromDescription();
+
+// Chỉ số định dạng Prometheus (FR-OBS-003).
+app.MapPrometheusScrapingEndpoint();
 
 var v1 = app.NewVersionedApi()
     .MapGroup("/api/v{version:apiVersion}")

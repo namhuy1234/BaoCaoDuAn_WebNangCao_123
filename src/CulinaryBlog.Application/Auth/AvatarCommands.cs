@@ -36,13 +36,14 @@ public class UploadAvatarHandler(
         }
         catch
         {
-            storage.Delete(url); // không lưu được hồ sơ thì xóa file vừa ghi
+            await storage.DeleteAsync(url, CancellationToken.None); // không lưu được hồ sơ thì xóa file vừa ghi
             throw;
         }
 
         // Ảnh cũ do máy chủ lưu thì xóa luôn; ảnh từ địa chỉ ngoài thì bỏ qua.
-        if (old is not null && AvatarRules.IsUploaded(old))
-            storage.Delete(old);
+        // Kho lưu file tự bỏ qua địa chỉ không phải của nó (ví dụ ảnh Google).
+        if (old is not null)
+            await storage.DeleteAsync(old, cancellationToken);
 
         logger.LogInformation("Người dùng {UserId} đổi ảnh đại diện ({Bytes} byte)", userId, request.Length);
         return profile;

@@ -65,7 +65,7 @@ public static class ImageFile
     }
 }
 
-public class ImageHandlers(IUnitOfWork unitOfWork, RecipeAccess access, IFileStorageService storage) :
+public class ImageHandlers(IUnitOfWork unitOfWork, RecipeAccess access, IFileStorageService storage, IBackgroundJobs jobs) :
     IRequestHandler<UploadImageCommand, ImageDto>,
     IRequestHandler<UpdateImageCommand, ImageDto>,
     IRequestHandler<DeleteImageCommand>
@@ -92,10 +92,13 @@ public class ImageHandlers(IUnitOfWork unitOfWork, RecipeAccess access, IFileSto
         }
         catch
         {
-            storage.Delete(url); // lưu database lỗi thì không để file mồ côi
+            await storage.DeleteAsync(url, CancellationToken.None); // lưu database lỗi thì không để file mồ côi
             throw;
         }
 
+        // FR-JOB-002: thu nhỏ ảnh chạy nền, người dùng không phải chờ.
+        jobs.EnqueueImageResize(image.Id);
+        AppMetrics.ImagesUploaded.Add(1);
         return image.ToDto();
     }
 
@@ -137,7 +140,8 @@ public class ImageHandlers(IUnitOfWork unitOfWork, RecipeAccess access, IFileSto
                 await MakePrimaryAsync(recipe, next, cancellationToken);
         }, cancellationToken);
 
-        storage.Delete(image.OriginalUrl);
+        foreach (var url in new[] { image.OriginalUrl, image.MediumUrl, image.ThumbnailUrl })
+            if (url is not null) await storage.DeleteAsync(url, cancellationToken);
     }
 
     // Bỏ cờ cũ và lưu trước để không vi phạm index "mỗi công thức một ảnh chính".

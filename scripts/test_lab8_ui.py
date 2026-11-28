@@ -4,6 +4,7 @@ Chạy: python scripts/test_lab8_ui.py [--shots]
   --shots: chụp màn hình các trang vào docs/images/lab8-web*.png để đưa vào báo cáo.
 Tự đăng ký tác giả thử mới; admin mẫu chỉ khóa rồi mở lại đúng tài khoản thử đó.
 """
+import shutil
 import json
 import secrets
 import struct
@@ -143,7 +144,7 @@ with sync_playwright() as p:
     expect(page.locator("[data-testid=image-card]")).to_have_count(2, timeout=15000)
     check("Tải 2 ảnh lên, ảnh đầu là ảnh bìa", page.locator("[data-testid=image-card]").first.get_by_text("Ảnh bìa", exact=True).is_visible())
     img_src = page.locator("[data-testid=image-card] img").first.get_attribute("src")
-    check("Ảnh hiển thị từ máy chủ API", img_src.startswith("http://localhost:5000/uploads/recipes/"), img_src)
+    check("Ảnh hiển thị từ kho MinIO", img_src.startswith("http://localhost:9000/culinary/recipes/"), img_src)
     page.locator("[data-testid=image-input]").set_input_files(str(TMP / "dong.gif"))
     expect(page.get_by_text("Chỉ nhận ảnh JPEG, PNG, WebP hoặc AVIF.")).to_be_visible()
     check("Ảnh GIF bị chặn ngay ở trình duyệt", True)
@@ -260,7 +261,7 @@ with sync_playwright() as p:
     page.locator("[data-testid=avatar-input]").set_input_files(str(TMP / "avatar.png"))
     expect(page.get_by_text("Đã đổi ảnh đại diện")).to_be_visible()
     avatar = page.locator("main [data-slot=avatar-image]").first.get_attribute("src")
-    check("Đổi ảnh đại diện bằng tải ảnh lên", "/uploads/avatars/" in (avatar or ""), avatar)
+    check("Đổi ảnh đại diện bằng tải ảnh lên", "/avatars/" in (avatar or ""), avatar)
     page.fill("#bio", "Thích món nướng.")
     page.get_by_role("button", name="Lưu thay đổi").click()
     expect(page.get_by_text("Đã lưu hồ sơ")).to_be_visible()
@@ -348,8 +349,6 @@ with sync_playwright() as p:
     check("Không có lỗi JavaScript trên trang", not errors, errors[:2])
     browser.close()
 
-for f in TMP.iterdir():
-    f.unlink()
-TMP.rmdir()
+shutil.rmtree(TMP, ignore_errors=True)  # OneDrive có thể đang khóa thư mục, không coi là lỗi kiểm thử
 print(f"\nTong: {sum(results)}/{len(results)} dat")
 sys.exit(0 if all(results) else 1)

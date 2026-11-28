@@ -28,17 +28,24 @@ public class GetRecipesValidator : AbstractValidator<GetRecipesQuery>
     }
 }
 
-public class GetRecipesHandler(IUnitOfWork unitOfWork, RecipeSummaryMapper mapper, ICurrentUser currentUser)
+public class GetRecipesHandler(IUnitOfWork unitOfWork, RecipeSummaryMapper mapper, ICurrentUser currentUser, ICacheService cache)
     : IRequestHandler<GetRecipesQuery, PagedResult<RecipeSummaryDto>>
 {
     public async Task<PagedResult<RecipeSummaryDto>> Handle(GetRecipesQuery request, CancellationToken cancellationToken)
     {
         var filter = new RecipeFilter(request.Page, request.PageSize, request.CategoryId, request.Difficulty,
             request.MaxCookTime, request.MinServings, request.Sort, currentUser.UserId, currentUser.IsAdmin);
-        var (recipes, total) = await unitOfWork.Recipes.GetPageAsync(filter, cancellationToken);
+        async Task<PagedResult<RecipeSummaryDto>> Load(CancellationToken ct)
+        {
+            var (recipes, total) = await unitOfWork.Recipes.GetPageAsync(filter, ct);
+            return new PagedResult<RecipeSummaryDto>(await mapper.MapAsync(recipes, ct), total, request.Page, request.PageSize);
+        }
 
-        return new PagedResult<RecipeSummaryDto>(
-            await mapper.MapAsync(recipes, cancellationToken), total, request.Page, request.PageSize);
+        // Người đã đăng nhập thấy cả bài nháp của mình nên chỉ cache kết quả của khách (NFR-PERF-001).
+        if (currentUser.UserId is not null) return await Load(cancellationToken);
+        var version = await cache.GetVersionAsync(CacheKeys.Recipes, cancellationToken);
+        var key = $"recipes:{version}:list:{request.Page}:{request.PageSize}:{request.CategoryId}:{request.Difficulty}:{request.MaxCookTime}:{request.MinServings}:{request.Sort}";
+        return await cache.GetOrCreateAsync(key, Load, CacheKeys.RecipesTtl, cancellationToken);
     }
 }
 
@@ -61,7 +68,7 @@ public class SearchRecipesValidator : AbstractValidator<SearchRecipesQuery>
     }
 }
 
-public class SearchRecipesHandler(IUnitOfWork unitOfWork, RecipeSummaryMapper mapper)
+public class SearchRecipesHandler(IUnitOfWork unitOfWork, RecipeSummaryMapper mapper, ICacheService cache)
     : IRequestHandler<SearchRecipesQuery, PagedResult<RecipeSummaryDto>>
 {
     public async Task<PagedResult<RecipeSummaryDto>> Handle(SearchRecipesQuery request, CancellationToken cancellationToken)
@@ -73,26 +80,36 @@ public class SearchRecipesHandler(IUnitOfWork unitOfWork, RecipeSummaryMapper ma
 
         var filter = new RecipeFilter(request.Page, request.PageSize, request.CategoryId, request.Difficulty,
             null, null, "relevance");
-        var (recipes, total) = await unitOfWork.Recipes.SearchAsync(tsQuery, filter, cancellationToken);
-
-        return new PagedResult<RecipeSummaryDto>(
-            await mapper.MapAsync(recipes, cancellationToken), total, request.Page, request.PageSize);
+        // Tìm kiếm chỉ trả bài đã đăng, giống nhau với mọi người nên cache được.
+        var version = await cache.GetVersionAsync(CacheKeys.Recipes, cancellationToken);
+        return await cache.GetOrCreateAsync($"recipes:{version}:search:{tsQuery}:{request.Page}:{request.PageSize}:{request.CategoryId}:{request.Difficulty}",
+            async ct =>
+            {
+                var (recipes, total) = await unitOfWork.Recipes.SearchAsync(tsQuery, filter, ct);
+                return new PagedResult<RecipeSummaryDto>(await mapper.MapAsync(recipes, ct), total, request.Page, request.PageSize);
+            }, CacheKeys.RecipesTtl, cancellationToken);
     }
 }
 
 // ----- Chi tiết (FR-RCP-002) -----
 public record GetRecipeBySlugQuery(string Slug) : IRequest<RecipeDetailDto>;
 
-public class GetRecipeBySlugHandler(RecipeDetailReader reader, RecipeAccess access)
+public class GetRecipeBySlugHandler(RecipeDetailReader reader, RecipeAccess access, ICurrentUser currentUser, ICacheService cache)
     : IRequestHandler<GetRecipeBySlugQuery, RecipeDetailDto>
 {
     public async Task<RecipeDetailDto> Handle(GetRecipeBySlugQuery request, CancellationToken cancellationToken)
     {
-        var (recipe, dto) = await reader.ReadAsync(request.Slug, cancellationToken);
+        async Task<RecipeDetailDto> Load(CancellationToken ct)
+        {
+            var (recipe, dto) = await reader.ReadAsync(request.Slug, ct);
+            if (recipe.Status != RecipeStatus.Published && !access.CanManage(recipe))
+                throw new ForbiddenException(ErrorCodes.RecipeForbidden, "Công thức chưa được công khai.");
+            return dto;
+        }
 
-        if (recipe.Status != RecipeStatus.Published && !access.CanManage(recipe))
-            throw new ForbiddenException(ErrorCodes.RecipeForbidden, "Công thức chưa được công khai.");
-
-        return dto;
+        // Khách chỉ xem được bài đã đăng (lỗi 403/404 không được cache) nên cache an toàn.
+        if (currentUser.UserId is not null) return await Load(cancellationToken);
+        var version = await cache.GetVersionAsync(CacheKeys.Recipes, cancellationToken);
+        return await cache.GetOrCreateAsync($"recipes:{version}:slug:{request.Slug}", Load, CacheKeys.RecipesTtl, cancellationToken);
     }
 }

@@ -224,7 +224,8 @@ def run():
     check('/images (sai loai)', 400, 'POST', base + '/images', token=token, **multipart(PNG, 'text/html'))
     check('/images (qua 5MB)', 400, 'POST', base + '/images', token=token,
           **multipart(PNG + b'0' * (5 * 1024 * 1024), 'image/png'))
-    check('/uploads/... (tai anh)', 200, 'GET', HOST + image1['originalUrl'])
+    # Ảnh lưu trên MinIO có địa chỉ đầy đủ; Storage:Provider=Local thì là đường dẫn /uploads/... trên API.
+    check('tai anh vua upload', 200, 'GET', image1['originalUrl'] if image1['originalUrl'].startswith('http') else HOST + image1['originalUrl'])
     check('/images/{imgId}', 200, 'PATCH', f"{base}/images/{image1['id']}", token=token,
           body={'isPrimary': True, 'altText': 'Anh chinh'}, ok=lambda d: d['isPrimary'])
     check('/images/{imgId}', 204, 'DELETE', f"{base}/images/{image1['id']}", token=token)

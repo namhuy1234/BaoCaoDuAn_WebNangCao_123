@@ -11,6 +11,7 @@ import { authApi } from "@/lib/api/auth";
 import { applyServerErrors } from "@/lib/forms";
 import { registerSchema, type RegisterValues } from "@/lib/validation/auth";
 import { AuthCard } from "./AuthCard";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 import { useSignIn } from "./useSignIn";
 
 export function RegisterForm() {
@@ -88,6 +89,7 @@ export function RegisterForm() {
           {isSubmitting && <Spinner className="text-primary-foreground" />} Đăng ký
         </Button>
       </form>
+      <GoogleSignInButton />
     </AuthCard>
   );
 }

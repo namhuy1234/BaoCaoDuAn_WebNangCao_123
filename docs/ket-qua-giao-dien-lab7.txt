@@ -4,7 +4,7 @@ DAT Main content hiện 9 công thức mới  (9 thẻ)
 DAT Phân trang trang chủ đổi danh sách
 DAT Trang tất cả danh mục  (24 danh mục)
 DAT Trang danh mục: tiêu đề, công thức, mục đang chọn ở sidebar  (/categories/banh-man)
-DAT Chi tiết: tên món, nguyên liệu, cách làm  (/recipes/banh-khot-vung-tau-cho-ngay-cuoi-tuan)
+DAT Chi tiết: tên món, nguyên liệu, cách làm  (/recipes/mon-thu-ha-tang-3cb197)
 DAT Chi tiết: có các bước được đánh số
 DAT Chi tiết: đường dẫn và món cùng danh mục
 DAT Slug không tồn tại: hiện trang 404 và gắn noindex

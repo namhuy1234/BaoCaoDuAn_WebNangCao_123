@@ -13,6 +13,8 @@ import type {
 /** Các lời gọi API xác thực (chạy ở trình duyệt). */
 export const authApi = {
   login: (body: LoginRequest) => http.post<AuthResponseDto>("/auth/login", body),
+  /** FR-AUTH-003: đổi ID token Google lấy phiên đăng nhập. */
+  google: (idToken: string) => http.post<AuthResponseDto>("/auth/google", { idToken }),
   register: (body: RegisterRequest) => http.post<AuthResponseDto>("/auth/register", body),
   logout: (refreshToken: string) => http.post<void>("/auth/logout", { refreshToken }),
   me: () => http.get<UserProfileDto>("/auth/me"),
