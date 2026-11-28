@@ -1,0 +1,374 @@
+{
+ "recipeId": "1ee71d58-c355-4284-9d4e-843dbd7d1977",
+ "shots": [
+  {
+   "section": "3.2. Chức năng dành cho khách",
+   "file": "cn-01-loc-cong-thuc.png",
+   "caption": "Lọc công thức theo độ khó Dễ, sắp xếp theo thời gian nấu",
+   "desc": [
+    "Khách chọn độ khó “Dễ” và cách sắp xếp “Thời gian nấu”; danh sách chỉ còn các món dễ, món nấu nhanh đứng trước. Bộ lọc được ghi lên địa chỉ trang (?difficulty=Easy&sort=cookTime) nên có thể gửi đường dẫn cho người khác."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-02-dang-ky-loi.png",
+   "caption": "Đăng ký: bấm Đăng ký khi chưa nhập gì",
+   "desc": [
+    "Khi để trống form, hệ thống báo lỗi ngay dưới từng ô (tên hiển thị, email, mật khẩu, nhập lại mật khẩu) và không gửi yêu cầu lên máy chủ."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-03-dang-ky-nhap.png",
+   "caption": "Đăng ký: nhập đầy đủ thông tin",
+   "desc": [
+    "Người dùng nhập tên hiển thị “DangNamHuy”, email dangnamhuy@culinaryblog.local và mật khẩu đủ mạnh (ít nhất 8 ký tự, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt)."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-04-dang-ky-thanh-cong.png",
+   "caption": "Đăng ký thành công: tự đăng nhập và vào trang quản lý",
+   "desc": [
+    "Sau khi đăng ký, hệ thống tạo tài khoản với vai trò Tác giả, tự đăng nhập và chuyển tới trang quản lý; góc phải hiện tên “DangNamHuy”. Tài khoản mới chưa có công thức nào nên các ô thống kê đều bằng 0."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-05-email-chao-mung.png",
+   "caption": "Email chào mừng gửi tới tài khoản vừa đăng ký",
+   "desc": [
+    "Email chào mừng được đưa vào hàng đợi Hangfire rồi gửi đi sau vài giây; trong môi trường phát triển, email được nhận ở hộp thư thử MailHog (http://localhost:8025)."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-06-menu-dang-xuat.png",
+   "caption": "Menu tài khoản và nút Đăng xuất",
+   "desc": [
+    "Bấm vào tên ở góc phải để mở menu tài khoản gồm Trang quản lý, Hồ sơ, Đổi mật khẩu và Đăng xuất."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-07-da-dang-xuat.png",
+   "caption": "Đăng xuất thành công",
+   "desc": [
+    "Sau khi đăng xuất, hệ thống thu hồi refresh token và quay về trang chủ; góc phải hiện lại nút Đăng nhập và Đăng ký."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-08-dang-nhap-sai.png",
+   "caption": "Đăng nhập sai mật khẩu",
+   "desc": [
+    "Nhập sai mật khẩu, hệ thống báo “Email hoặc mật khẩu không đúng” mà không cho biết email có tồn tại hay không. Tài khoản bị khóa 15 phút nếu đăng nhập sai 5 lần liên tiếp."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-09-dang-nhap-nhap.png",
+   "caption": "Đăng nhập: nhập đúng email và mật khẩu",
+   "desc": [
+    "Người dùng nhập lại đúng mật khẩu rồi bấm Đăng nhập."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-10-dang-nhap-thanh-cong.png",
+   "caption": "Đăng nhập thành công",
+   "desc": [
+    "Đăng nhập thành công, hệ thống cấp access token (hạn 15 phút) và refresh token rồi chuyển tới trang quản lý của tác giả."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-11-ho-so.png",
+   "caption": "Cập nhật hồ sơ và ảnh đại diện",
+   "desc": [
+    "Người dùng tải ảnh đại diện (lưu vào kho ảnh MinIO) và cập nhật phần giới thiệu; hệ thống báo “Đã lưu hồ sơ”."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-12-doi-mat-khau-loi.png",
+   "caption": "Đổi mật khẩu: nhập sai mật khẩu hiện tại",
+   "desc": [
+    "Mật khẩu hiện tại không đúng nên hệ thống báo lỗi ngay dưới ô và không đổi mật khẩu."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-13-doi-mat-khau-thanh-cong.png",
+   "caption": "Đổi mật khẩu thành công",
+   "desc": [
+    "Nhập đúng mật khẩu hiện tại, mật khẩu mới được lưu; các phiên đăng nhập cũ ở thiết bị khác bị thu hồi."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-14-quen-mat-khau.png",
+   "caption": "Quên mật khẩu: gửi yêu cầu",
+   "desc": [
+    "Người dùng nhập email và bấm gửi; hệ thống luôn báo “Kiểm tra hộp thư” (kể cả khi email không tồn tại) để không lộ danh sách tài khoản."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-15-email-dat-lai.png",
+   "caption": "Email chứa liên kết đặt lại mật khẩu",
+   "desc": [
+    "Email đặt lại mật khẩu có liên kết chứa mã một lần, hạn 30 phút."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-16-dat-lai-mat-khau.png",
+   "caption": "Trang đặt lại mật khẩu",
+   "desc": [
+    "Mở liên kết trong email, người dùng nhập mật khẩu mới hai lần rồi bấm xác nhận."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.3. Chức năng tài khoản",
+   "file": "cn-17-dang-nhap-mat-khau-moi.png",
+   "caption": "Đăng nhập bằng mật khẩu mới thành công",
+   "desc": [
+    "Đặt lại xong, hệ thống chuyển về trang đăng nhập; đăng nhập bằng mật khẩu mới thành công. Liên kết cũ không dùng lại được."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-18-viet-cong-thuc-loi.png",
+   "caption": "Viết công thức: lưu khi chưa nhập thông tin",
+   "desc": [
+    "Bấm Lưu nháp khi form trống, hệ thống báo “Một số ô chưa hợp lệ” và đánh dấu đỏ từng ô cần nhập (tên món, danh mục…)."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-19-viet-cong-thuc.png",
+   "caption": "Viết công thức mới: nhập thông tin, nguyên liệu, các bước",
+   "desc": [
+    "Tác giả nhập tên món, mô tả, danh mục, độ khó, khẩu phần, 3 nguyên liệu, 2 bước làm (có hẹn giờ) và thông tin dinh dưỡng. Có thể thêm, xóa nguyên liệu, bước và đổi thứ tự bước bằng các nút mũi tên."
+   ],
+   "width": 11
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-20-luu-nhap.png",
+   "caption": "Lưu nháp thành công, chuyển sang trang sửa",
+   "desc": [
+    "Công thức được lưu ở trạng thái Bản nháp (khung Trạng thái bên phải), hệ thống chuyển sang trang sửa để thêm ảnh."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-21-tai-anh.png",
+   "caption": "Tải ảnh món ăn",
+   "desc": [
+    "Tác giả kéo thả hoặc chọn 2 ảnh; hệ thống kiểm tra đúng định dạng ảnh, tối đa 5 MB, lưu vào kho ảnh MinIO. Ảnh đầu tiên tự thành ảnh bìa (có nhãn “Ảnh bìa”)."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-22-dat-anh-bia.png",
+   "caption": "Đổi ảnh bìa",
+   "desc": [
+    "Bấm “Đặt làm ảnh bìa” ở ảnh thứ hai; nhãn “Ảnh bìa” chuyển sang ảnh đó."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-23-sua-cong-thuc.png",
+   "caption": "Sửa công thức: đổi thứ tự bước, số khẩu phần",
+   "desc": [
+    "Tác giả đưa bước “Ướp gà” lên trước, đổi khẩu phần thành 6 rồi bấm Lưu thay đổi; hệ thống báo “Đã lưu thay đổi”."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-24-dang-bai.png",
+   "caption": "Đăng bài",
+   "desc": [
+    "Bấm Đăng bài ở khung Trạng thái; công thức chuyển sang Đã đăng, có ngày đăng. Bài chỉ đăng được khi có ít nhất 1 nguyên liệu và 1 bước."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-25-bai-cong-khai.png",
+   "caption": "Bài vừa đăng hiển thị ở trang công khai",
+   "desc": [
+    "Khách mở được trang chi tiết của bài vừa đăng với ảnh bìa, nguyên liệu và các bước theo thứ tự đã sửa."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-26-go-ve-nhap.png",
+   "caption": "Gỡ bài về bản nháp",
+   "desc": [
+    "Bấm Gỡ về nháp, bài trở lại trạng thái Bản nháp và không còn hiển thị ở trang công khai."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-27-luu-tru.png",
+   "caption": "Lưu trữ bài đã đăng",
+   "desc": [
+    "Bài đang ở trạng thái Đã đăng (vừa đăng lại), tác giả bấm Lưu trữ; bài chuyển sang Lưu trữ, không còn hiển thị công khai nhưng vẫn được giữ lại. Hệ thống chỉ cho lưu trữ bài đã đăng."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-28-xac-nhan-xoa.png",
+   "caption": "Xóa công thức: hộp xác nhận",
+   "desc": [
+    "Ở danh sách quản lý (tab Lưu trữ), tác giả chọn Xóa trong menu thao tác; hệ thống hỏi xác nhận trước khi xóa."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-29-tab-da-xoa.png",
+   "caption": "Công thức đã xóa nằm ở tab Đã xóa",
+   "desc": [
+    "Công thức bị xóa mềm: không còn ở các tab khác mà chuyển vào tab Đã xóa, có thể khôi phục."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-30-khoi-phuc.png",
+   "caption": "Khôi phục công thức đã xóa",
+   "desc": [
+    "Chọn Khôi phục, công thức trở lại trạng thái Bản nháp; hệ thống báo “Đã khôi phục về bản nháp”."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.4. Chức năng quản lý công thức của tác giả",
+   "file": "cn-31-tac-gia-bi-chan.png",
+   "caption": "Tác giả không vào được trang của quản trị viên",
+   "desc": [
+    "Tài khoản tác giả mở trang Quản lý người dùng sẽ nhận thông báo “Chỉ dành cho quản trị viên”; menu bên trái cũng không có các mục quản trị."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-32-admin-tat-ca-bai.png",
+   "caption": "Quản trị viên xem công thức của mọi tác giả",
+   "desc": [
+    "Ở trang Quản lý công thức, quản trị viên chọn “Tất cả” để xem bài của mọi tác giả và có quyền sửa, đổi trạng thái, xóa."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-33-them-danh-muc.png",
+   "caption": "Thêm danh mục mới",
+   "desc": [
+    "Quản trị viên nhập tên “Món nướng than hoa” và mô tả rồi bấm Thêm; đường dẫn (slug) được tạo tự động, hệ thống báo đã thêm."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-34-sua-danh-muc.png",
+   "caption": "Sửa danh mục",
+   "desc": [
+    "Bấm biểu tượng bút ở dòng danh mục, đổi tên thành “Món nướng than hoa Việt Nam” rồi bấm Lưu."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-35-xoa-danh-muc.png",
+   "caption": "Xóa danh mục không còn công thức",
+   "desc": [
+    "Danh mục mới chưa có công thức nên xóa được sau khi xác nhận."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-36-xoa-danh-muc-bi-chan.png",
+   "caption": "Không xóa được danh mục còn công thức",
+   "desc": [
+    "Thử xóa danh mục “Bánh mặn” đang có công thức, hệ thống từ chối và báo danh mục còn chứa công thức."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-37-khoa-xac-nhan.png",
+   "caption": "Khóa tài khoản: hộp xác nhận",
+   "desc": [
+    "Quản trị viên tìm tài khoản dangnamhuy@culinaryblog.local và bấm Khóa; hệ thống hỏi xác nhận."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-38-da-khoa.png",
+   "caption": "Tài khoản đã bị khóa",
+   "desc": [
+    "Trạng thái tài khoản chuyển thành “Đã khóa”."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-39-bi-dang-xuat.png",
+   "caption": "Người bị khóa bị đăng xuất ngay",
+   "desc": [
+    "Ở trình duyệt của tác giả vừa bị khóa, thao tác tiếp theo bị máy chủ từ chối và người dùng bị đưa về trạng thái chưa đăng nhập."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-40-mo-khoa.png",
+   "caption": "Mở khóa tài khoản",
+   "desc": [
+    "Quản trị viên bấm Mở khóa, tài khoản trở lại trạng thái Hoạt động và đăng nhập lại được."
+   ],
+   "width": 16
+  },
+  {
+   "section": "3.5. Chức năng của quản trị viên",
+   "file": "cn-41-nhat-ky-loc.png",
+   "caption": "Nhật ký hệ thống: lọc mức Warning trở lên",
+   "desc": [
+    "Quản trị viên lọc nhật ký theo mức “Warning trở lên” để xem các yêu cầu lỗi, ví dụ đăng nhập sai, dữ liệu không hợp lệ."
+   ],
+   "width": 16
+  }
+ ]
+}
